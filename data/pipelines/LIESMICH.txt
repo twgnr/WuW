@@ -1,0 +1,4 @@
+Hier die GeoJSON-Dateien von Global Energy Monitor ablegen (Global Gas Infrastructure Tracker,
+Global Oil Infrastructure Tracker; kostenlos über das Formular auf globalenergymonitor.org, CC BY 4.0).
+Dateinamen mit "oil" oder "GOIT" gelten als Ölleitungen, alle anderen als Gasleitungen.
+WUW liest den Ordner beim Start und danach stündlich.

@@ -1,0 +1,16 @@
+node_modules/
+.next/
+.next-test/
+next-env.d.ts
+*.tsbuildinfo
+data/cache/
+data/history/
+# Kopien aus node_modules (scripts/copy-assets.mjs)
+public/cesium/
+public/vendor/
+.env
+.env.local
+# Sicherung und Zwischendatei des Einrichtungsassistenten
+.env.bak
+.env.tmp-*
+*.log

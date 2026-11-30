@@ -1,0 +1,33 @@
+{
+  "name": "whats-up-world",
+  "version": "0.1.0",
+  "private": true,
+  "description": "3D-Lagebild im Browser: Globus mit Live-Flügen, Satelliten, Erdbeben, Naturereignissen und Schiffen aus öffentlichen Quellen",
+  "scripts": {
+    "predev": "node scripts/copy-assets.mjs",
+    "dev": "next dev -H 127.0.0.1 -p 4848",
+    "prebuild": "node scripts/copy-assets.mjs",
+    "build": "next build",
+    "start": "next start -H 127.0.0.1 -p 4848",
+    "setup": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/setup.mjs",
+    "check": "node scripts/check.mjs",
+    "perf": "node scripts/perf.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "cesium": "1.147.0",
+    "next": "^16.4.6",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "satellite.js": "7.2.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.10",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^7.0.2"
+  }
+}
