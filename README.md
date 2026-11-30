@@ -1,228 +1,240 @@
 # Whats Up World (WUW)
 
-3D-Lagebild im Browser: ein Globus mit Live-Daten aus öffentlichen Quellen. Gebaut mit Next.js, React und CesiumJS. Läuft ohne jeden Schlüssel; einzelne Zusatzebenen lassen sich mit kostenlosen Schlüsseln freischalten.
+A 3D situational picture in the browser: a globe with live data from public sources. Built with Next.js, React and CesiumJS. It runs without any key; individual extra layers can be unlocked with free keys.
 
-## Start
+![The globe with live flights, satellites, weather, earthquakes and more](docs/screenshots/globe-overview.jpg)
 
-Voraussetzung ist Node.js 22 oder neuer.
+## Screenshots
+
+| | |
+| --- | --- |
+| ![Selected flight with route, aircraft photo and weather](docs/screenshots/flight-details.jpg) | ![Live webcams across London with the camera image shown in the 3D scene](docs/screenshots/webcams-london.jpg) |
+| **Flight details:** route, aircraft photo, live data and the weather at the aircraft's position. | **Webcams:** the selected camera's current image appears as a panel in the 3D scene. |
+| ![Photorealistic 3D city view of London with live objects](docs/screenshots/3d-city-london.jpg) | ![Solar system with asteroids, comets and coronal mass ejections](docs/screenshots/solar-system.jpg) |
+| **3D cities:** photorealistic buildings (needs a Cesium ion token or Google key), with live objects on top. | **Solar system:** zoom out far enough and the planets, asteroids, comets and solar storms appear. |
+
+![Asteroid belt and planetary orbits seen from above](docs/screenshots/asteroid-belt.jpg)
+
+## Getting started
+
+Requires Node.js 22 or newer.
 
 ```bash
 npm install
 npm run dev
 ```
 
-Danach http://127.0.0.1:4848 öffnen. `npm run dev` kopiert beim ersten Start Cesium nach `public/cesium`. Beim allerersten Aufruf (noch keine `.env`) öffnet sich der **Einrichtungsassistent**; „Ohne Schlüssel starten“ überspringt ihn.
+Then open http://127.0.0.1:4848. On the first start, `npm run dev` copies Cesium to `public/cesium`. On the very first visit (no `.env` yet) the **setup wizard** opens; "Start without keys" skips it.
 
-| Befehl | Zweck |
+| Command | Purpose |
 | --- | --- |
-| `npm run dev` | Entwicklungsserver auf Port 4848 |
-| `npm run build` / `npm start` | Produktions-Build bauen und starten |
-| `npm run setup` | Einrichtungsassistent im Terminal: Zugänge abfragen, prüfen, in die `.env` schreiben |
-| `npm run check` | prüft, welche Datenquellen von diesem Rechner aus erreichbar sind |
+| `npm run dev` | Development server on port 4848 |
+| `npm run build` / `npm start` | Build and start the production build |
+| `npm run setup` | Setup wizard in the terminal: asks for credentials, verifies them, writes them to `.env` |
+| `npm run check` | Checks which data sources are reachable from this machine |
 
-Im selben Ordner darf nur ein Server laufen. Für einen zweiten (etwa für Tests) einen eigenen Build-Ordner setzen: `NEXT_DIST_DIR=.next-test npx next dev -p 4850`.
+Only one server may run per folder. For a second one (e.g. for tests), set a separate build folder: `NEXT_DIST_DIR=.next-test npx next dev -p 4850`.
 
-## Was zu sehen ist
+## What you can see
 
-| Ebene | Quelle | Aktualisierung |
+| Layer | Source | Update |
 | --- | --- | --- |
-| Zivilflüge weltweit | OpenSky | alle 20 min, mit OpenSky-Konto alle 2 min; dazwischen hochgerechnet |
-| Zivilflüge im Bildausschnitt | adsb.fi, adsb.lol | alle 10 s, mit Typ und Kennzeichen |
-| Militärflüge | adsb.fi, adsb.lol | jede Minute |
-| Satelliten (zwölf Gruppen) | CelesTrak | Bahndaten alle 2 h, Position laufend berechnet |
-| Erdbeben der letzten 24 h (Europa ab M 2,0) | USGS, EMSC (zusammengeführt) | jede Minute |
-| Naturereignisse | NASA EONET | alle 15 min |
-| Brandherde der letzten 24 h | NASA FIRMS (MODIS) | alle 30 min |
-| Webcams (London, Kalifornien, Finnland, Island) | TfL, Caltrans, Fintraffic, Vegagerðin | Liste stündlich, Bilder live |
-| Webcams in Bayern, Österreich und Südtirol (Alpen-Panoramen) | foto-webcam.eu | Liste stündlich, Bilder alle 5–30 min |
-| Webcams in Schweden | Trafikverket (Schlüssel nötig) | Liste stündlich, Bilder live |
-| Frontverlauf Ukraine: besetzte und umkämpfte Gebiete, Angriffsrichtungen, Archiv seit April 2022 | DeepStateMap | alle 30 min (die Karte selbst meist täglich) |
-| Kampf- und Gewaltmeldungen der letzten 24 h mit Artikeln | GDELT | alle 15 min |
-| Wirtschaft und Handelsverflechtung: BIP, Handelspartner, Export- und Importgüter | CIA World Factbook (letzte Ausgabe) | fest, einmal geladen und unter `data/cache` gespeichert |
-| Aktuelle Handelspartner eines Landes in US-Dollar (Warenhandel) | UN Comtrade (ohne Schlüssel über die öffentliche Vorschau) | beim Auswählen, eine Woche gespeichert |
-| Satellitenbilder: Google (über Cesium ion, Token nötig) oder Esri; beim Heranzoomen über Deutschland amtliche Luftbilder (10–40 cm) | Google / Esri; Landesvermessungen von 15 Bundesländern (ohne Hamburg) | fest |
-| Geprüfte Konfliktereignisse der letzten drei Wochen | ACLED (Konto mit API-Zugang nötig) | alle 3 h |
-| GPS-Störungen: Anteil der Flugzeuge mit ungenauer Positionsmeldung je 1°-Feld | eigene Auswertung der ADS-B-Daten (adsb.fi, adsb.lol) | jede Minute, Fenster 3 h |
-| Kreisflüge von Militärflugzeugen (Tanker, Aufklärer) | eigene Auswertung der Militärliste | jede Minute |
-| Luftalarm je Oblast in der Ukraine | ubilling.net.ua (offizielle Alarme), Grenzen von geoBoundaries | alle 30 s |
-| Wärmesignaturen höchstens 20 km von der Front (7 Tage) | NASA FIRMS (VIIRS) | alle 30 min |
-| Militärausgaben (% des BIP, US-$, % der Staatsausgaben) und Streitkräfte je Land | Weltbank (Daten von SIPRI und IISS) | wöchentlich |
-| Waffenhandel und andere Warengruppen (Erdgas, Rohöl, Getreide, Mikrochips, …) | UN Comtrade | beim Auswählen |
-| Militärstützpunkte (Basen, Luftwaffe, Marine) | Wikidata | monatlich |
-| Marineschiffe nach Flaggenstaat | AISStream (Schlüssel nötig) | live |
-| Länderfarben: Wirtschaftskennzahlen, Abhängigkeit von einzelnen Partnern | CIA World Factbook, Grenzen von Natural Earth | fest |
-| Sanktionierte Personen, Firmen und Schiffe je Land | OpenSanctions (nicht-kommerziell) | täglich |
-| Schiffsverkehr durch 28 Meerengen und Kanäle mit Vorjahresvergleich | IMF PortWatch | alle 6 h (Daten einige Tage alt) |
-| Unterseekabel; Pipelines als eigene Datei | TeleGeography; Global Energy Monitor | wöchentlich |
-| Stromflüsse zwischen europäischen Ländern | energy-charts.info (Fraunhofer ISE) | alle 30 min |
-| Handel zwischen zwei Ländern über zehn Jahre | UN Comtrade | beim Auswählen, Jahr für Jahr |
-| Webcams weltweit | Windy (Schlüssel nötig) | beim Heranzoomen rund um die Bildmitte |
-| Raketenstarts | Launch Library 2 | alle 30 min |
-| Regenradar mit Zeitraffer (2 h) | RainViewer | alle 5 min |
-| Wolken (Infrarot-Satellitenbild, weltweit) | EUMETSAT | alle 3 h |
-| Windströmung in 10 m Höhe, animiert | NOAA GFS (1°-Gitter) | Modelllauf alle 6 h, stündlich die passende Vorhersagestunde |
-| Wetter an einem Punkt mit 12-h-Vorschau | Open-Meteo | beim Auswählen, höchstens alle 10 min |
-| Polarlicht-Vorhersage | NOAA SWPC | alle 10 min |
-| Schiffe | Digitraffic Marine (Ostsee, ohne Schlüssel), AISStream weltweit (Schlüssel nötig) | jede Minute bzw. laufend |
-| Züge Finnland live | Digitraffic (Fintraffic, CC BY 4.0) | alle 15 s |
-| Flugroute und Flugzeugfoto der Auswahl | adsbdb, airport-data.com | beim Auswählen, Route 12 h gespeichert |
-| Flughäfen mit Flugwetter (METAR, VFR/IFR) | aviationweather.gov | alle 10 min |
-| Tropenstürme mit Zugbahn und Unsicherheitskegel | GDACS | alle 30 min |
-| Vulkane, aktive aus dem Wochenbericht hervorgehoben | Smithsonian GVP / USGS | Verzeichnis wöchentlich, Bericht alle 6 h |
-| Tsunami-Meldungen | NOAA NTWC und PTWC | alle 5 min |
-| Wetterwarnungen für Deutschland als Flächen (Stufe 1–4, auch Küste und Binnenseen) | Deutscher Wetterdienst (Geoserver) | alle 5 min |
-| Warnungen des Bevölkerungsschutzes: MoWaS, KATWARN, BIWAPP, Hochwasser, Polizei | NINA (BBK, warnung.bund.de) | alle 3 min |
-| Niederschlagsradar Deutschland und Nachbarländer, 1 km | Deutscher Wetterdienst | alle 5 min |
-| Sonnensystem beim Herauszoomen: Sonne, Planeten mit Oberfläche, Achse, Drehung und Sonnenlicht, Saturnringe, Mond, Zwergplaneten mit Bahnen; 4 Jupiter- und 8 Saturnmonde mit Schatten auf dem Planeten (Monde: Horizons, täglich) | NASA/JPL-Ephemeriden 1950–2100 (Horizons, einmal geladen), Texturen Solar System Scope (CC BY 4.0), Cesium für Erde und Mond | im Browser gerechnet |
-| Rund 18.000 Asteroiden (gefährliche, Hauptgürtel, Trojaner, Transneptun-Objekte) und 610 periodische Kometen | NASA/JPL Small-Body Database; Bahnen per Mehrkörper-Rechnung im Browser, das ausgewählte Objekt exakt aus Horizons | Bahnelemente monatlich |
-| 14 Raumsonden (Voyager, JWST, Parker, Juno, Europa Clipper …) | NASA/JPL Horizons | täglich, ein Jahr im Voraus |
-| Sonne mit aktuellem Bild (Sichtbar/Sonnenflecken, UV 19,3 / 30,4 / 17,1 nm) auf der Seite zur Erde | NASA SDO | alle 15 min |
-| Aktive Regionen (Sonnenflecken) mit Klasse und Flares, Röntgenfluss und Flares | NOAA SWPC | alle 5 min |
-| Koronale Massenauswürfe als Kegel, mit Ankunftsvorhersage für Erde und Sonden | NASA DONKI (WSA-Enlil) | stündlich |
-| Weltraumwetter auf der Erde: Polarlichtzone nach Kp (anklickbar, mit Einordnung), Kurzwellen-Funkausfall (D-RAP), Strahlung an den Polen | NOAA SWPC | alle 5 min |
-| Blitze (Europa, Afrika, Atlantik) | EUMETSAT MTG Lightning Imager | alle 5 min |
-| Meeresströmung an der Oberfläche, animiert | NOAA CoastWatch (1°-Gitter) | täglich |
-| Satellitenkarten: Echtfarben, Nachtlichter, Meerestemperatur, Schnee, Aerosol, Bodentemperatur | NASA GIBS | täglich |
-| Luftqualität, UV-Index und Pollen am Wetterpunkt | Open-Meteo (Copernicus CAMS) | mit dem Punktwetter |
-| Seegang, Dünung und Wassertemperatur am Wetterpunkt (nur auf See) | Open-Meteo Marine | mit dem Punktwetter |
-| SIGMETs weltweit (Gewitter, Turbulenz, Vereisung, Vulkanasche …) | aviationweather.gov (NOAA AWC) | alle 5 min |
-| Seewarnungen (NAVAREA IV/XII, HYDROLANT, HYDROPAC, HYDROARC) mit Raketen-Sperrgebieten, Schießgebieten, Minen | NGA Maritime Safety Information | alle 30 min (Rückfall: Tagesübersicht) |
-| Piraterie und Überfälle auf Schiffe (ASAM, 12 Monate) | NGA Maritime Safety Information | alle 12 h |
-| Feuerkugeln (helle Meteore) seit 1988 mit Energie, Höhe, Geschwindigkeit und Flugrichtung | NASA/JPL CNEOS | alle 6 h (Quelle meldet mit Wochen Verzögerung) |
-| Nahe Asteroiden-Vorbeiflüge an der Erde (7 Tage zurück bis 60 voraus, unter 0,05 AE) im Sonnensystem, für jeden gewählten Asteroiden der nächste Vorbeiflug bis 2200 | NASA/JPL SBDB Close-Approach Data | alle 3 h |
-| Satelliten-Annäherungen (die 30 kritischsten Begegnungen) | CelesTrak SOCRATES | neuer Lauf etwa alle 14 h, Prüfung stündlich |
-| Wiedereintritte von Satelliten und Raketenstufen mit Zeitfenster und Bodenspur | Space-Track TIP (Konto), sonst CelesTrak | stündlich, kurz vor einem Eintritt alle 10 min; ohne Konto alle 6 h |
-| Autobahn: Staus, Unfälle, Sperrungen, Baustellen | Die Autobahn GmbH des Bundes | alle 10 min |
-| Lawinenwarnungen Europa (Gefahrenstufe je Kleinregion, Bericht beim Anklicken) | Lawinenwarndienste der EAWS über avalanche.report, Grenzen von EAWS Regions | alle 30 min (Berichte meist um 17 Uhr für den Folgetag) |
-| Radioaktivität (Ortsdosisleistung) | BfS-ODL-Messnetz (Deutschland, ~1.700 Sonden) und EURDEP (Europa, ~3.300 Stationen, über das BfS) | alle 15 min |
-| Pegelstände an Bundeswasserstraßen mit Hochwasser- und Sturmflut-Einordnung | PEGELONLINE (WSV) | alle 10 min |
-| Länderfarben: Day-Ahead-Strompreis je Land (Tagesmittel, Min/Max, 30 Tage Verlauf) | energy-charts.info (Fraunhofer ISE) | ab 13 Uhr stündlich, bis die Preise für morgen da sind; erster Aufbau ca. 22 min |
-| Länderfarben: Füllstand der Gasspeicher mit Trend und Vorjahresvergleich | GIE AGSI+ (Schlüssel nötig) | alle 3 h |
-| Nachrichtentisch: aktuelle Meldungen am Ort des Geschehens (Überschrift, Anriss, Link; mehrere Quellen gebündelt; Live-Objekte in der Nähe zum Anklicken) | tagesschau-API, DW, DER SPIEGEL, BBC News, Al Jazeera, France 24, NPR, The Guardian (RSS); Orte: GeoNames (CC BY 4.0), CIA World Factbook. Nur private, nicht-kommerzielle Nutzung | alle 10 min, nur wenn eingeschaltet |
-| Internet-Ausfälle je Land (48 h), auch als Länderfarbe | IODA (Georgia Tech); mit Token zusätzlich Cloudflare Radar (Ursachen, CC BY-NC 4.0) | alle 10 min (Cloudflare 15 min) |
+| Civil flights worldwide | OpenSky | every 20 min, every 2 min with an OpenSky account; extrapolated in between |
+| Civil flights in the current view | adsb.fi, adsb.lol | every 10 s, with type and registration |
+| Military flights | adsb.fi, adsb.lol | every minute |
+| Satellites (twelve groups) | CelesTrak | orbital data every 2 h, position computed continuously |
+| Earthquakes of the last 24 h (Europe from M 2.0) | USGS, EMSC (merged) | every minute |
+| Natural events | NASA EONET | every 15 min |
+| Fires of the last 24 h | NASA FIRMS (MODIS) | every 30 min |
+| Webcams (London, California, Finland, Iceland) | TfL, Caltrans, Fintraffic, Vegagerðin | list hourly, images live |
+| Webcams in Bavaria, Austria and South Tyrol (Alpine panoramas) | foto-webcam.eu | list hourly, images every 5–30 min |
+| Webcams in Sweden | Trafikverket (key required) | list hourly, images live |
+| Ukraine front line: occupied and contested areas, directions of attack, archive since April 2022 | DeepStateMap | every 30 min (the map itself usually daily) |
+| Combat and violence reports of the last 24 h with articles | GDELT | every 15 min |
+| Economy and trade relations: GDP, trade partners, export and import goods | CIA World Factbook (last edition) | static, loaded once and stored under `data/cache` |
+| Current trade partners of a country in US dollars (goods trade) | UN Comtrade (keyless via the public preview) | on selection, cached for a week |
+| Satellite imagery: Google (via Cesium ion, token required) or Esri; when zooming in over Germany, official aerial imagery (10–40 cm) | Google / Esri; state survey offices of 15 federal states (excluding Hamburg) | static |
+| Verified conflict events of the last three weeks | ACLED (account with API access required) | every 3 h |
+| GPS interference: share of aircraft with inaccurate position reports per 1° cell | own analysis of the ADS-B data (adsb.fi, adsb.lol) | every minute, 3 h window |
+| Orbits flown by military aircraft (tankers, reconnaissance) | own analysis of the military list | every minute |
+| Air-raid alerts per oblast in Ukraine | ubilling.net.ua (official alerts), boundaries from geoBoundaries | every 30 s |
+| Heat signatures within 20 km of the front (7 days) | NASA FIRMS (VIIRS) | every 30 min |
+| Military spending (% of GDP, US$, % of government spending) and armed forces per country | World Bank (data from SIPRI and IISS) | weekly |
+| Arms trade and other commodity groups (natural gas, crude oil, grain, microchips, …) | UN Comtrade | on selection |
+| Military bases (army, air force, navy) | Wikidata | monthly |
+| Naval vessels by flag state | AISStream (key required) | live |
+| Country colors: economic indicators, dependence on individual partners | CIA World Factbook, boundaries from Natural Earth | static |
+| Sanctioned persons, companies and vessels per country | OpenSanctions (non-commercial) | daily |
+| Ship traffic through 28 straits and canals with year-on-year comparison | IMF PortWatch | every 6 h (data a few days old) |
+| Submarine cables; pipelines as a separate file | TeleGeography; Global Energy Monitor | weekly |
+| Electricity flows between European countries | energy-charts.info (Fraunhofer ISE) | every 30 min |
+| Trade between two countries over ten years | UN Comtrade | on selection, year by year |
+| Webcams worldwide | Windy (key required) | on zooming in, around the screen center |
+| Rocket launches | Launch Library 2 | every 30 min |
+| Rain radar with time-lapse (2 h) | RainViewer | every 5 min |
+| Clouds (infrared satellite image, worldwide) | EUMETSAT | every 3 h |
+| Wind flow at 10 m height, animated | NOAA GFS (1° grid) | model run every 6 h, the matching forecast hour hourly |
+| Weather at a point with 12 h preview | Open-Meteo | on selection, at most every 10 min |
+| Aurora forecast | NOAA SWPC | every 10 min |
+| Ships | Digitraffic Marine (Baltic Sea, keyless), AISStream worldwide (key required) | every minute / continuous |
+| Trains in Finland, live | Digitraffic (Fintraffic, CC BY 4.0) | every 15 s |
+| Flight route and aircraft photo of the selection | adsbdb, airport-data.com | on selection, route cached for 12 h |
+| Airports with aviation weather (METAR, VFR/IFR) | aviationweather.gov | every 10 min |
+| Tropical storms with track and uncertainty cone | GDACS | every 30 min |
+| Volcanoes, with active ones from the weekly report highlighted | Smithsonian GVP / USGS | catalog weekly, report every 6 h |
+| Tsunami messages | NOAA NTWC and PTWC | every 5 min |
+| Weather warnings for Germany as areas (levels 1–4, including coast and inland lakes) | Deutscher Wetterdienst (Geoserver) | every 5 min |
+| Civil protection warnings: MoWaS, KATWARN, BIWAPP, flood, police | NINA (BBK, warnung.bund.de) | every 3 min |
+| Precipitation radar for Germany and neighboring countries, 1 km | Deutscher Wetterdienst | every 5 min |
+| Solar system when zooming out: Sun, planets with surface, axis, rotation and sunlight, Saturn's rings, Moon, dwarf planets with orbits; 4 Jovian and 8 Saturnian moons with shadows on the planet (moons: Horizons, daily) | NASA/JPL ephemerides 1950–2100 (Horizons, loaded once), textures Solar System Scope (CC BY 4.0), Cesium for Earth and Moon | computed in the browser |
+| About 18,000 asteroids (hazardous, main belt, Trojans, trans-Neptunian objects) and 610 periodic comets | NASA/JPL Small-Body Database; orbits by n-body integration in the browser, the selected object exactly from Horizons | orbital elements monthly |
+| 14 spacecraft (Voyager, JWST, Parker, Juno, Europa Clipper …) | NASA/JPL Horizons | daily, one year ahead |
+| Sun with current image (visible/sunspots, UV 19.3 / 30.4 / 17.1 nm) on the Earth-facing side | NASA SDO | every 15 min |
+| Active regions (sunspots) with class and flares, X-ray flux and flares | NOAA SWPC | every 5 min |
+| Coronal mass ejections as cones, with arrival forecast for Earth and probes | NASA DONKI (WSA-Enlil) | hourly |
+| Space weather on Earth: aurora zone by Kp (clickable, with context), shortwave radio blackout (D-RAP), radiation at the poles | NOAA SWPC | every 5 min |
+| Lightning (Europe, Africa, Atlantic) | EUMETSAT MTG Lightning Imager | every 5 min |
+| Ocean surface currents, animated | NOAA CoastWatch (1° grid) | daily |
+| Satellite maps: true color, night lights, sea surface temperature, snow, aerosol, land surface temperature | NASA GIBS | daily |
+| Air quality, UV index and pollen at the weather point | Open-Meteo (Copernicus CAMS) | with the point weather |
+| Sea state, swell and water temperature at the weather point (at sea only) | Open-Meteo Marine | with the point weather |
+| SIGMETs worldwide (thunderstorms, turbulence, icing, volcanic ash …) | aviationweather.gov (NOAA AWC) | every 5 min |
+| Maritime warnings (NAVAREA IV/XII, HYDROLANT, HYDROPAC, HYDROARC) with rocket exclusion zones, firing areas, mines | NGA Maritime Safety Information | every 30 min (fallback: daily overview) |
+| Piracy and attacks on ships (ASAM, 12 months) | NGA Maritime Safety Information | every 12 h |
+| Fireballs (bright meteors) since 1988 with energy, altitude, speed and flight direction | NASA/JPL CNEOS | every 6 h (source reports with a delay of weeks) |
+| Close asteroid flybys of Earth (7 days back to 60 ahead, under 0.05 AU) in the solar system, and for every selected asteroid the next flyby until 2200 | NASA/JPL SBDB Close-Approach Data | every 3 h |
+| Satellite conjunctions (the 30 most critical encounters) | CelesTrak SOCRATES | new run about every 14 h, checked hourly |
+| Reentries of satellites and rocket stages with time window and ground track | Space-Track TIP (account), otherwise CelesTrak | hourly, every 10 min shortly before a reentry; every 6 h without an account |
+| Motorway: traffic jams, accidents, closures, roadworks | Die Autobahn GmbH des Bundes | every 10 min |
+| Avalanche warnings in Europe (danger level per micro-region, report on click) | EAWS avalanche warning services via avalanche.report, boundaries from EAWS Regions | every 30 min (reports usually at 5 pm for the following day) |
+| Radioactivity (ambient dose rate) | BfS ODL network (Germany, ~1,700 probes) and EURDEP (Europe, ~3,300 stations, via the BfS) | every 15 min |
+| Water levels at federal waterways with flood and storm surge classification | PEGELONLINE (WSV) | every 10 min |
+| Country colors: day-ahead electricity price per country (daily mean, min/max, 30-day history) | energy-charts.info (Fraunhofer ISE) | hourly from 1 pm until tomorrow's prices are in; first build about 22 min |
+| Country colors: gas storage fill level with trend and year-on-year comparison | GIE AGSI+ (key required) | every 3 h |
+| News desk: current reports at the place of the event (headline, teaser, link; several sources bundled; live objects nearby to click) | tagesschau API, DW, DER SPIEGEL, BBC News, Al Jazeera, France 24, NPR, The Guardian (RSS); places: GeoNames (CC BY 4.0), CIA World Factbook. Private, non-commercial use only | every 10 min, only when enabled |
+| Internet outages per country (48 h), also as country color | IODA (Georgia Tech); with a token additionally Cloudflare Radar (causes, CC BY-NC 4.0) | every 10 min (Cloudflare 15 min) |
 
-Bedienung mit der Maus: Ziehen dreht, Rechtsziehen oder Mausrad zoomt, Strg + Ziehen neigt, **linke und rechte Maustaste zusammen verschieben die Ansicht** parallel zum Bildschirm – im Sonnensystem wandert dabei auch der Drehpunkt mit (Fokus „frei“). Die Geste bleibt ein Verschieben, bis beide Tasten wieder losgelassen sind; danach gelten links und rechts wie gewohnt.
+Mouse controls: drag rotates, right-drag or mouse wheel zooms, Ctrl + drag tilts, **left and right mouse buttons together pan the view** parallel to the screen – in the solar system this also moves the pivot point (focus "free"). The gesture stays a pan until both buttons are released; afterwards left and right work as usual.
 
-Eine gewählte Webcam zeigt ihr aktuelles Bild zusätzlich als Tafel in der 3D-Szene, mit Linien zum Kamerastandort; wo die Blickrichtung bekannt ist (foto-webcam.eu), steht die Tafel in Blickrichtung und die Linien bilden den Blickkegel. Das Bild läuft dafür über den eigenen Server (`/api/webcams/image`, nur für bekannte Kameras), weil WebGL fremde Bilder ohne CORS-Freigabe nicht als Textur nutzen darf.
+A selected webcam also shows its current image as a panel in the 3D scene, with lines to the camera location; where the viewing direction is known (foto-webcam.eu), the panel faces that direction and the lines form the view cone. The image is routed through the app's own server (`/api/webcams/image`, known cameras only) because WebGL may not use foreign images as textures without a CORS release.
 
-Dazu kommen sechs Bildmodi (Normal, Nachtsicht, FLIR, Wärmebild, Röhre, Noir), ein HUD mit Kompass, Zielerfassung, eine Kontaktliste im 250-km-Umkreis, Verfolgen, Cockpitsicht für Flugzeuge, Wetter am Ort jeder Auswahl (Rechtsklick auf den Globus oder `W` für einen beliebigen Punkt), Google Street View am Ort der Auswahl (Knopf im Infofenster) oder an der Bildmitte (`S`, öffnet Google Maps in einem neuen Tab), die Suche nach Ort, Koordinaten, Flug, Satellit oder Kamera und ein teilbarer Link zur aktuellen Ansicht. Die Tastenkürzel zeigt die Taste `?`.
+In addition there are six image modes (Normal, Night Vision, FLIR, Thermal, CRT, Noir), a HUD with compass, target lock, a contact list within a 250 km radius, tracking, a cockpit view for aircraft, weather at the location of every selection (right-click the globe or `W` for any point), Google Street View at the location of the selection (button in the info panel) or at the screen center (`S`, opens Google Maps in a new tab), search by place, coordinates, flight, satellite or camera, and a shareable link to the current view. Press `?` for the keyboard shortcuts.
 
-Oben rechts öffnet **Werkzeuge** alle Werkzeuge und die fertigen **Ansichten**: Standard, Lage (Militär, Front, Luftalarm, GPS-Störungen, Kampfmeldungen, Gefahren, Bevölkerungsschutz), Luftfahrt, Wetter (mit DWD-Radar und -Warnungen), Wirtschaft (Handelsnetz, Meerengen, Seekabel, Stromflüsse, Nachtlichter) und Nur Globus. Unter den Ebenen färbt **Länderfarben** die Länder nach einer Kennzahl (Militärausgaben, Wirtschaft, Abhängigkeit, Sanktionen). Eine Ansicht schaltet die passenden Ebenen ein und alle anderen aus.
+At the top right, **Tools** opens all tools and the ready-made **Views**: Standard, Situation (military, front, air-raid alerts, GPS interference, combat reports, hazards, civil protection), Aviation, Weather (with DWD radar and warnings), Economy (trade network, straits, submarine cables, electricity flows, night lights) and Globe only. Below the layers, **Country colors** colors the countries by an indicator (military spending, economy, dependence, sanctions). A view switches the matching layers on and all others off.
 
-Werkzeuge:
+Tools:
 
-| Taste | Werkzeug |
+| Key | Tool |
 | --- | --- |
-| `Z` | **Zeitreise**: zurückspulen und abspielen (1× bis 900×). Flüge, Militär und Schiffe kommen aus der Aufzeichnung des Servers und werden zwischen zwei Schnappschüssen weich weitergerechnet; Satelliten, Erdbeben, Brände, Wolken und die Tag/Nacht-Grenze folgen dem Zeitpunkt. |
-| `G` | **Tour**: fliegt nacheinander das stärkste Beben, Notfälle in der Luft, den nächsten Raketenstart, Tropenstürme, Tsunami-Warnungen, Unwetter (DWD ab Stufe 3) und Gefahren des Bevölkerungsschutzes in Deutschland, ausbrechende Vulkane, die ISS, den stärksten Brand und das schnellste Flugzeug an und kreist dort. Jede Eingabe beendet sie. |
-| `O` | **Sonnensystem**: Draufsicht bis zur Saturnbahn – oder einfach weit herauszoomen; ab etwa 30.000 km erscheint das Sonnensystem, ab 60.000 km hängt die Kamera an ihm statt an der sich drehenden Erde. Ein Klick auf Planet, Asteroid, Komet oder Sonde legt den Fokus darauf und fliegt hin, **Frei** löst den Fokus, **Zur Erde** kehrt zurück. Zeitraffer bis ein Jahr pro Sekunde; in Erdnähe läuft die Uhr wieder zur echten Zeit. In Erdnähe wird nichts geladen und nichts gerechnet. |
-| `M` | **Messen**: Punkte anklicken, dazwischen Großkreisstrecken mit Länge und Kurs; Rechtsklick nimmt den letzten Punkt zurück. |
-| `B` | **Militär & Konflikte**: Militärflüge nach Herkunftsland (aus der ICAO-Adresse) und Art (Tanker, Transport, Aufklärung, Hubschrauber, …) – ein Klick auf eine Art oder „nur dieses Land“ filtert auch den Globus, die Symbole tragen die Farbe ihrer Art. Frontverlauf in der Ukraine mit Zeitachse seit April 2022 (wochenweise abspielen) und Diagramm der besetzten Fläche. Die Orte mit den meisten Kampfmeldungen (GDELT, mit Konto auch ACLED). Vier Reiter: **Luft** (Militärflüge, Kreisflüge, GPS-Störungen), **Ukraine** (Luftalarm, Front mit Zeitachse, Brände an der Front), **Kämpfe**, **Rüstung** (Militärausgaben als Länderfarben mit Verlauf, Waffenhandel nach UN Comtrade, Stützpunkte, Marineschiffe). |
-| `E` | **Wirtschaft & Handel**: Land wählen (Liste oder Klick auf den Globus) – Bögen zu den größten Abnehmern (grün) und Lieferanten (blau), aus UN Comtrade in US-Dollar (bis zu zwölf Partner, neuestes Jahr) oder wahlweise aus dem Factbook, Balken mit Anteilen, Export- und Importgüter, die Länder, für die es selbst ein Haupthandelspartner ist. Ohne Auswahl die Drehkreuze des Welthandels; das „Weltnetz“ verbindet jedes Land mit seinem wichtigsten Exportmarkt. Wahlweise nur eine Warengruppe (Erdgas, Rohöl, Getreide, Mikrochips, Waffen …) und der Verlauf mit einem Partner über zehn Jahre. Reiter **Länder**: Länderfarben für BIP, Wachstum, Inflation, Exportquote, Abhängigkeit von China, USA, Russland oder Deutschland, Sanktionen. Reiter **Wege & Energie**: Meerengen mit Vorjahresvergleich, Unterseekabel und Pipelines, Stromflüsse in Europa. |
-| `S` | **Street View**: öffnet Google Street View an der Bildmitte in Blickrichtung der Kamera in einem neuen Tab. Für ein gewähltes Objekt oder einen Rechtsklick-Punkt steht im Infofenster der Knopf **STREET VIEW ↗**. Nur ein Link auf Google Maps – kein Schlüssel, keine Kosten; gibt es dort keine Aufnahme, zeigt Google die Karte. |
-| `P` | **Nachrichten**: alle verorteten Meldungen als Liste (wichtigste oder neueste zuerst), Suche und Themenfilter (Katastrophe, Konflikt, Verkehr, Wirtschaft, Politik …), der auch die Pins auf dem Globus filtert. Ein Klick fliegt zur Meldung und öffnet die Infoleiste mit den Originalberichten und den Live-Objekten in der Nähe; ↗ öffnet den Bericht direkt. Öffnen schaltet die Ebene „Nachrichten“ ein. |
-| `A` | **Alarme**: Beben ab einer Magnitude, Notfall-Squawk, beobachtete Rufzeichen, Raketenstarts, Tsunami-Warnungen, DWD-Warnungen ab einer Stufe, NINA-Meldungen mit hoher Gefahr, neue Stürme und Ausbrüche, neue Kampfgebiete, Militärflüge bestimmter Länder oder Arten (etwa Tanker, Aufklärer), auf Wunsch nur im gerade sichtbaren Ausschnitt. Auf Wunsch mit Systembenachrichtigung oder sofortigem Hinfliegen. |
+| `Z` | **Time travel**: rewind and play (1× to 900×). Flights, military and ships come from the server's recording and are interpolated smoothly between two snapshots; satellites, earthquakes, fires, clouds and the day/night boundary follow the point in time. |
+| `G` | **Tour**: flies in turn to the strongest quake, in-flight emergencies, the next rocket launch, tropical storms, tsunami warnings, severe weather (DWD level 3 and up) and civil protection hazards in Germany, erupting volcanoes, the ISS, the strongest fire and the fastest aircraft, and circles there. Any input ends it. |
+| `O` | **Solar system**: top-down view out to Saturn's orbit – or simply zoom far out; from about 30,000 km the solar system appears, from 60,000 km the camera is attached to it instead of the rotating Earth. A click on a planet, asteroid, comet or probe sets the focus on it and flies there, **Free** releases the focus, **To Earth** returns. Time-lapse up to one year per second; near Earth the clock runs at real time again. Near Earth nothing is loaded and nothing is computed. |
+| `M` | **Measure**: click points, great-circle segments with length and bearing in between; right-click removes the last point. |
+| `B` | **Military & conflicts**: military flights by country of origin (from the ICAO address) and type (tanker, transport, reconnaissance, helicopter, …) – a click on a type or "only this country" also filters the globe, the symbols carry the color of their type. Ukraine front line with a timeline since April 2022 (playable week by week) and a chart of the occupied area. The places with the most combat reports (GDELT, with an account also ACLED). Four tabs: **Air** (military flights, orbits, GPS interference), **Ukraine** (air-raid alerts, front with timeline, fires at the front), **Fighting**, **Armament** (military spending as country colors with history, arms trade by UN Comtrade, bases, naval vessels). |
+| `E` | **Economy & trade**: select a country (list or click on the globe) – arcs to the largest buyers (green) and suppliers (blue), from UN Comtrade in US dollars (up to twelve partners, latest year) or optionally from the Factbook, bars with shares, export and import goods, the countries for which it is itself a main trade partner. Without a selection, the hubs of world trade; the "world network" connects every country with its most important export market. Optionally only one commodity group (natural gas, crude oil, grain, microchips, arms …) and the history with one partner over ten years. **Countries** tab: country colors for GDP, growth, inflation, export share, dependence on China, USA, Russia or Germany, sanctions. **Routes & energy** tab: straits with year-on-year comparison, submarine cables and pipelines, electricity flows in Europe. |
+| `S` | **Street View**: opens Google Street View at the screen center in the camera's viewing direction in a new tab. For a selected object or a right-click point, the info panel has the **STREET VIEW ↗** button. Just a link to Google Maps – no key, no cost; if there is no imagery there, Google shows the map. |
+| `P` | **News**: all located reports as a list (most important or latest first), search and topic filter (disaster, conflict, traffic, economy, politics …) that also filters the pins on the globe. A click flies to the report and opens the info bar with the original articles and the live objects nearby; ↗ opens the article directly. Opening enables the "News" layer. |
+| `A` | **Alerts**: quakes above a magnitude, emergency squawk, watched callsigns, rocket launches, tsunami warnings, DWD warnings above a level, NINA messages with high danger, new storms and eruptions, new combat areas, military flights of certain countries or types (e.g. tankers, reconnaissance), optionally only in the currently visible area. Optionally with a system notification or an immediate fly-to. |
 
-**Sprache:** Die Oberfläche gibt es auf Deutsch und Englisch. Umschalten mit dem Knopf **EN**/**DE** oben rechts, unter **Werkzeuge → Sprache** oder im Kopf des Einrichtungsassistenten. Die Wahl steht im Cookie `wb-lang`; ohne Wahl gilt die Sprache des Browsers. Texte aus den Quellen selbst (DWD- und NINA-Warnungen, Autobahn-Meldungen, Schlagzeilen) bleiben in ihrer Originalsprache.
+**Language:** The interface is available in German and English. Switch with the **EN**/**DE** button at the top right, under **Tools → Language**, or in the header of the setup wizard. The choice is stored in the `wb-lang` cookie; without a choice, the browser language applies. Texts from the sources themselves (DWD and NINA warnings, motorway reports, headlines) stay in their original language.
 
-Bei Satelliten berechnet die Infoleiste die Überflüge der nächsten vier Tage für den eigenen Standort oder die Bildmitte, mit Hinweis, wann sie mit bloßem Auge sichtbar sind. Der gewählte Satellit zeigt außerdem Bodenspur und Sichtbereich. Aus großer Höhe kann statt einzelner Flugzeuge eine Dichtekarte erscheinen (Schalter unter den Militärflügen).
+For satellites, the info bar computes the passes over the next four days for your own location or the screen center, with a note on when they are visible to the naked eye. The selected satellite also shows its ground track and field of view. From high altitude, a density map can appear instead of individual aircraft (switch under the military flights).
 
-## Schlüssel (alle optional)
+## Keys (all optional)
 
-Am einfachsten mit dem **Einrichtungsassistenten**: http://127.0.0.1:4848/setup, im Globus unter „Werkzeuge → Einrichtung“ oder ohne Browser mit `npm run setup`. Er führt Dienst für Dienst durch, verlinkt die Seiten zum Anlegen von Konto und Schlüssel, erklärt die Schritte, prüft die Zugangsdaten mit einem echten Abruf beim Anbieter und schreibt sie in die `.env` (die vorige Fassung bleibt als `.env.bak`). Gespeicherte Geheimnisse zeigt er nie wieder an, nur die letzten vier Zeichen. Die neuen Werte wirken sofort, auch die Schiffsverbindung baut sich mit neuem Schlüssel neu auf; Cesium- und Google-Schlüssel beim nächsten Laden des Globus.
+The easiest way is the **setup wizard**: http://127.0.0.1:4848/setup, in the globe under "Tools → Setup", or without a browser via `npm run setup`. It walks through service by service, links the pages for creating an account and key, explains the steps, verifies the credentials with a real request to the provider and writes them to `.env` (the previous version stays as `.env.bak`). It never shows stored secrets again, only the last four characters. The new values take effect immediately; the ship connection also rebuilds itself with a new key; Cesium and Google keys on the next load of the globe.
 
-Zum Schutz antwortet der Assistent nur unter `localhost`/`127.0.0.1` und speichert nur von der eigenen Seite aus (keine fremde Webseite kann Schlüssel eintragen). Ist `ALLOWED_HOSTS` gesetzt, läuft die App womöglich im Heimnetz – dann speichert er im Browser nicht mehr; `npm run setup` geht weiterhin. `SETUP=off` schaltet ihn ab, `SETUP=on` erlaubt das Speichern trotz `ALLOWED_HOSTS`.
+For protection, the wizard only answers on `localhost`/`127.0.0.1` and only saves from its own page (no foreign website can enter keys). If `ALLOWED_HOSTS` is set, the app may be running on a home network – then it no longer saves in the browser; `npm run setup` still works. `SETUP=off` disables it, `SETUP=on` allows saving despite `ALLOWED_HOSTS`.
 
-Von Hand: `.env.example` nach `.env` kopieren und eintragen, danach den Server neu starten. Ein `$` im Wert muss als `\$` geschrieben werden, sonst ersetzt Next.js es.
+By hand: copy `.env.example` to `.env`, fill it in, then restart the server. A `$` in a value must be written as `\$`, otherwise Next.js substitutes it.
 
-| Variable | Schaltet frei |
+| Variable | Unlocks |
 | --- | --- |
-| `OPENSKY_CLIENT_ID`, `OPENSKY_CLIENT_SECRET` | weltweite Flüge alle 2 statt alle 20 Minuten |
-| `WINDY_API_KEY` | Webcams weltweit |
-| `TRAFIKVERKET_API_KEY` | Straßenkameras in Schweden |
-| `ACLED_EMAIL`, `ACLED_PASSWORD` | geprüfte Konfliktereignisse (ACLED, nicht-kommerziell) |
-| `COMTRADE_API_KEY` | mehr Abrufe bei UN Comtrade (ohne Schlüssel: öffentliche Vorschau) |
-| `NASA_API_KEY` | Sonnenstürme (DONKI) ohne die Grenzen des öffentlichen DEMO_KEY |
-| `AISSTREAM_API_KEY` | Schiffe weltweit (ohne Schlüssel nur die Ostsee um Finnland über Digitraffic) |
-| `SPACETRACK_USER`, `SPACETRACK_PASSWORD` | amtliche Wiedereintrittsvorhersagen (Space-Track TIP); ohne Konto grobe Schätzungen von CelesTrak |
-| `CLOUDFLARE_API_TOKEN` | Ursachen von Internet-Ausfällen (Cloudflare Radar, nicht-kommerziell); ohne Token nur IODA |
-| `GIE_API_KEY` | Länderfarben „Füllstand der Gasspeicher“ (GIE AGSI+) |
-| `CESIUM_ION_TOKEN` | Geländemodell und fotorealistische 3D-Städte |
-| `GOOGLE_MAPS_API_KEY` | 3D-Städte direkt bei Google statt über Cesium ion |
-| `ALLOWED_HOSTS` | weitere Hostnamen, wenn die App im LAN geöffnet wird |
-| `HISTORY_HOURS` | wie viele Stunden die Zeitreise aufbewahrt (Standard 24) |
-| `HISTORY=off` | schaltet die Aufzeichnung für die Zeitreise ab |
-| `SETUP=off` / `SETUP=on` | Einrichtungsassistent abschalten / Speichern trotz `ALLOWED_HOSTS` erlauben |
+| `OPENSKY_CLIENT_ID`, `OPENSKY_CLIENT_SECRET` | worldwide flights every 2 instead of every 20 minutes |
+| `WINDY_API_KEY` | webcams worldwide |
+| `TRAFIKVERKET_API_KEY` | road cameras in Sweden |
+| `ACLED_EMAIL`, `ACLED_PASSWORD` | verified conflict events (ACLED, non-commercial) |
+| `COMTRADE_API_KEY` | more requests to UN Comtrade (without a key: public preview) |
+| `NASA_API_KEY` | solar storms (DONKI) without the limits of the public DEMO_KEY |
+| `AISSTREAM_API_KEY` | ships worldwide (without a key only the Baltic Sea around Finland via Digitraffic) |
+| `SPACETRACK_USER`, `SPACETRACK_PASSWORD` | official reentry predictions (Space-Track TIP); without an account rough estimates from CelesTrak |
+| `CLOUDFLARE_API_TOKEN` | causes of internet outages (Cloudflare Radar, non-commercial); without a token only IODA |
+| `GIE_API_KEY` | country colors "gas storage fill level" (GIE AGSI+) |
+| `CESIUM_ION_TOKEN` | terrain model and photorealistic 3D cities |
+| `GOOGLE_MAPS_API_KEY` | 3D cities directly from Google instead of via Cesium ion |
+| `ALLOWED_HOSTS` | additional hostnames when the app is opened on the LAN |
+| `HISTORY_HOURS` | how many hours time travel keeps (default 24) |
+| `HISTORY=off` | switches off the recording for time travel |
+| `SETUP=off` / `SETUP=on` | disable the setup wizard / allow saving despite `ALLOWED_HOSTS` |
 
-Die Schlüssel für Cesium ion und Google gehen an den Browser, weil er die Kacheln selbst lädt. Alle anderen bleiben auf dem Server.
+The keys for Cesium ion and Google go to the browser because it loads the tiles itself. All others stay on the server.
 
-Die Zeitreise braucht keinen Schlüssel: Solange der Server läuft, legt er alle 5 bis 20 Minuten einen Schnappschuss unter `data/history` ab (je etwa 250 kB, bei 24 Stunden also höchstens 20 bis 70 MB). Ältere werden gelöscht.
+Time travel needs no key: as long as the server runs, it stores a snapshot every 5 to 20 minutes under `data/history` (about 250 kB each, so at most 20 to 70 MB for 24 hours). Older ones are deleted.
 
-## Aufbau
+## Structure
 
 ```
 app/
-  page.tsx               liest die Konfiguration und rendert die Oberfläche
-  setup/page.tsx         Einrichtungsassistent (/setup)
-  api/[...path]/route.ts alle Daten-Endpunkte (/api/…)
-  api/setup/route.ts     Status, Prüfung und Speichern der Zugänge
-components/              React-Oberfläche: Leisten, HUD, Suche, Infoleiste, Setup.tsx
-lib/globe/               Cesium-Engine: Viewer, Ebenen, Bildmodi, Verfolgung, Werkzeuge
-lib/server/              Abruf der Quellen mit Zwischenspeicher und Drosselung
-lib/setup/               Zugänge (catalog.js), .env lesen/schreiben, Prüfungen, Zugriffsschutz
-scripts/                 Cesium kopieren, Quellen prüfen, Einrichtung im Terminal
-public/textures/         Planeten- und Sonnentexturen (Solar System Scope, CC BY 4.0)
-public/workers/          Mehrkörper-Rechnung für Asteroiden und Kometen (Web Worker, am Bundler vorbei)
+  page.tsx               reads the configuration and renders the UI
+  setup/page.tsx         setup wizard (/setup)
+  api/[...path]/route.ts all data endpoints (/api/…)
+  api/setup/route.ts     status, verification and saving of credentials
+components/              React UI: bars, HUD, search, info bar, Setup.tsx
+lib/globe/               Cesium engine: viewer, layers, image modes, tracking, tools
+lib/server/              fetching the sources with caching and throttling
+lib/setup/               credentials (catalog.js), reading/writing .env, checks, access protection
+scripts/                 copy Cesium, check sources, setup in the terminal
+public/textures/         planet and sun textures (Solar System Scope, CC BY 4.0)
+public/workers/          n-body integration for asteroids and comets (web worker, bypasses the bundler)
 ```
 
-Vier Dinge, die man wissen sollte, bevor man etwas ändert:
+Four things to know before changing anything:
 
-- **Cesium läuft am Bundler vorbei.** Es wird als fertiges Skript aus `public/cesium` geladen (`lib/globe/loadCesium.ts`), weil es eigene Worker und Assets mitbringt. Die Module unter `lib/globe/` lesen `window.Cesium` beim Laden und dürfen deshalb nur dynamisch importiert werden, nachdem das Skript da ist. Konstanten, die React direkt braucht, stehen in `lib/globe/constants.js`.
-- **Die Engine meldet an React, nicht umgekehrt.** `lib/globe/engine.js` baut den Viewer und bietet Methoden wie `setMode` oder `goTo`; Auswahl, Tooltip und Radarzustand kommen über Rückrufe (`EngineUi` in `components/types.ts`) zurück. Werte, die sich pro Bild ändern (Cockpit), gehen an React vorbei direkt ins DOM.
-- **Der Server schont die Quellen.** Jede Quelle hat einen Zwischenspeicher, die Flugdienste zusätzlich eine Warteschlange mit Mindestabstand und Tagesbudget (`lib/server/flights.js`). Der Zustand hängt an `globalThis`, damit er Neuladen im Entwicklungsmodus übersteht.
+- **Cesium bypasses the bundler.** It is loaded as a prebuilt script from `public/cesium` (`lib/globe/loadCesium.ts`) because it brings its own workers and assets. The modules under `lib/globe/` read `window.Cesium` at load time and must therefore only be imported dynamically after the script is there. Constants that React needs directly live in `lib/globe/constants.js`.
+- **The engine reports to React, not the other way around.** `lib/globe/engine.js` builds the viewer and offers methods like `setMode` or `goTo`; selection, tooltip and radar state come back via callbacks (`EngineUi` in `components/types.ts`). Values that change every frame (cockpit) bypass React and go straight to the DOM.
+- **The server protects the sources.** Every source has a cache; the flight services additionally have a queue with a minimum interval and a daily budget (`lib/server/flights.js`). The state hangs on `globalThis` so that it survives reloads in development mode.
+- **Texts are bilingual.** In the browser use `tr('Deutsch', 'English')` from `lib/i18n.js` (the language is fixed at load time, switching reloads). On the server use `L('Deutsch', 'English')` from `lib/i18n-core.js`: this yields a marked string with both versions so that caches stay language-neutral; `json()` in the route handler resolves the marks only when responding, in the language of the request. Never cut up or compare marked strings.
 
-- **Texte sind zweisprachig.** Im Browser `tr('Deutsch', 'English')` aus `lib/i18n.js` (die Sprache steht beim Laden fest, Umschalten lädt neu). Auf dem Server `L('Deutsch', 'English')` aus `lib/i18n-core.js`: Das ergibt einen markierten String mit beiden Fassungen, damit Zwischenspeicher sprachneutral bleiben; `json()` im Route Handler löst die Marken erst beim Antworten in die Sprache der Anfrage auf. Markierte Strings nie zerschneiden oder vergleichen.
+A new layer consists of a fetch function in `lib/server/`, a case in the route handler, a module in `lib/globe/layers/` with the same methods as the existing ones (`start`, `stop`, `tick`, `setVisible`, `info`, `objects`, `search`) and an entry in `engine.js`, `components/types.ts` and `components/panels.tsx`.
 
-Eine neue Ebene besteht aus einer Abruffunktion in `lib/server/`, einem Fall im Route Handler, einem Modul in `lib/globe/layers/` mit denselben Methoden wie die vorhandenen (`start`, `stop`, `tick`, `setVisible`, `info`, `objects`, `search`) und einem Eintrag in `engine.js`, `components/types.ts` und `components/panels.tsx`.
+## Limitations
 
-## Grenzen
+- Worldwide flight positions are up to 20 minutes old and extrapolated in a straight line. It only becomes precise when zooming in, once the data for the current view is added.
+- The free flight services throttle. When they are exhausted, the source display at the bottom right shows this in red; the display keeps running with the last data.
+- The OpenSky account integration is built according to the documentation but untested without a real key.
+- The cloud image is an infrared image: it shows clouds at night as well, but low clouds and fog are barely warmer than the ground in it and are often missing. Cold snow and ice surfaces, on the other hand, easily appear cloudy.
+- The wind is a model forecast for 10 m above ground, interpolated between the grid points (1°, about 110 km). The animation redraws a texture every frame and noticeably costs frame rate on weak machines; it is therefore off by default.
+- The app hides symbols behind the Earth's horizon itself, because some graphics cards would otherwise draw them through the globe.
+- Flight routes at adsbdb belong to the callsign, not the individual flight, and are maintained by volunteers; for charter and special flights they can be wrong. Photos do not exist for every aircraft.
+- Time travel only knows what the server has recorded: it begins with the first start and has gaps while the server was not running. Without an OpenSky account the worldwide snapshots are 20 minutes apart; in between it averages in a straight line. Radar, wind and webcams stay live in time travel.
+- Die Autobahn GmbH and most state traffic centers have not released camera images since 2022; German cameras therefore come mainly from foto-webcam.eu (Alps and foothills) and, with a key, from Windy. The foto-webcam.eu images are protected by copyright: the app shows them only with attribution and a link to the camera page. Anyone running WUW publicly should ask the operator for consent first.
+- The app shows military flights only if they transmit ADS-B. Combat missions, bombers and reconnaissance over war zones mostly fly without it; what you see is mainly transports, tankers, helicopters and training flights. The type is roughly estimated from the type code.
+- The front line comes from DeepStateMap, a Ukrainian OSINT project. It often lags the situation by a few days; only the areas in the war zone are taken over, not the political labels of the map. For other wars (Sudan, Myanmar, Sahel, Middle East) there is no open front-line data.
+- GDELT detects combat reports automatically in news articles. This is unverified and noisy. A place counts only from two articles, pure acts of violence from four. Capitals, where often only a war is reported on or negotiated, remain only if at least five combat reports exist elsewhere in the country or a third of the reports describe attacks on site. Verified data is provided by ACLED – with a delay of a few days and only with an account.
+- On first opening, the front archive loads one snapshot per month in the background (about 55 requests a few seconds apart) and stores them under `data/cache/deepstate` (about 10 MB). Older snapshots (2022/23) do not always cleanly distinguish the areas occupied since 2014.
+- UN Comtrade contains only goods trade, no services. Not every country reports (Russia, for example, has not since 2022); then the Factbook figures apply. Flags come from flagcdn.com.
+- The CIA discontinued the World Factbook in February 2026. WUW uses the public-domain dump of the last edition (github.com/factbook/factbook.json); the trade partners refer to 2023, GDP and trade volume mostly to 2024. For each country the Factbook names only the five largest buyers and suppliers with their share – smaller partners and goods flows between two specific countries in dollars are missing.
+- GPS interference is estimated from the aircraft's accuracy reports (NACp worse than 185 m or a reported GPS failure, from three aircraft per cell). The map fills only where WUW queries flight data: in the current view and on a slow tour of 17 known interference areas while the layer is on. Spoofed positions are only partly detected by the method.
+- The server detects orbits from the minute-by-minute positions of the military list; it needs about 20 minutes for this while WUW is open.
+- Heat signatures near the front are not always shelling – field and forest fires look the same to the satellite, and clouds block the view.
+- Military spending is missing for countries that do not report (e.g. North Korea); the app hides values older than six years. Arms trade by UN Comtrade (HS 93) contains weapons and ammunition but no fighter jets, tanks or warships; some countries do not report armaments at all.
+- The bases from Wikidata are incomplete; secret or new installations are missing. Naval vessels can only be seen if they transmit AIS – many switch it off on deployment.
+- Partner shares in the Factbook exist only for the five largest partners; "China's share of imports" is therefore 0 if China is not among the five largest.
+- Pipelines: Global Energy Monitor releases the routes only via a form (free, CC BY 4.0). Anyone who puts the GeoJSON files of the gas and oil tracker under `data/pipelines` sees them together with the submarine cables. The cable routes from TeleGeography are schematic.
+- Electricity flows exist only for the countries that energy-charts.info covers; the values lag by a few hours. The interface throttles; the first request takes about 30 seconds.
+- OpenSanctions, TeleGeography and ACLED permit use only non-commercially.
+- The "Google" base map runs via Cesium ion: every start and every switch to this map counts as a session, with 1,000 per month in the free tier. If the request fails, WUW switches back to Esri.
+- Official aerial imagery (orthophotos) comes from the open services of the state survey offices and appears from about 40 km altitude over Germany. Hamburg offers no freely accessible service; Bavaria releases only 40 cm freely, the other states 20 cm, NRW and Bremen 10 cm. Depending on the state, the images are one to three years old, and the services are partly slow.
+- The lightning sensor sits on a geostationary satellite at 0° longitude and sees only Europe, Africa, the Atlantic and the east of South America.
+- The ocean current is a daily mean from satellite measurements (usually two days old); the NASA satellite maps show the previous day or a fixed year (night lights 2016). They are coarse (250 m to 2.5 km per pixel) and therefore fade out when zooming in – depending on the map below about 400 km (true color) to 3,000 km altitude – and fade back in when zooming out.
+- DWD warnings apply at municipality level; the service delivers the areas without place names. Level 1 warnings (in winter often frost and ice for half the country) are only lightly tinted. NINA shows only messages with an area; pure notices without a region are missing. The DWD radar reaches about 150 km beyond the borders; outside it, the worldwide rain radar applies.
+- Solar system, orbits: the planets come from the JPL ephemerides for 1950–2100 (Horizons, accurate to a few hundred kilometers), before and after from NASA's approximation formulas (arc minutes). Asteroids and comets are computed by a web worker (`public/workers/`) with the attraction of the Sun and all eight planets, symplectic fourth order with relativistic correction, from their orbital epoch. Checked against JPL, after 20 years they are typically 1,000–2,500 km off (Ceres 700 km, Icarus 1,900 km, Pluto 2,300 km); without the planets it would be millions of kilometers. Deviations stay larger where JPL computes more than WUW: outgassing for comets (Halley after 78 years about 1.5 million km) and very close planetary flybys with thermal effects (Apophis after 2029). A selected object therefore follows the exact orbit from Horizons. The first reconciliation of all epochs takes a few seconds, a jump over 20 years about ten; meanwhile the bar shows "catching up" and the display uses the two-body computation. Outside 1950–2100 only the Sun acts. Spacecraft exist only as far as Horizons knows their orbit (BepiColombo and Hera currently only until early 2027).
+- Solar system, display: planets in true size and oblateness with axis and rotation per IAU, light from the Sun; Saturn's rings with the planet's shadow and conversely the rings' shadow on Saturn. The four large Jovian moons and eight Saturnian moons (Mimas to Iapetus) come exactly from Horizons for ±15 days around today, outside from their current orbital elements (accurate to a few degrees over months, because the moons perturb each other). Their shadows fall on the planet, and they darken in the planet's shadow. The moons are monochrome; smaller moons are missing, as are the moons of Mars, Uranus and Neptune. Far out, WUW hides the symbols of the Earth layers.
+- Sun: the SDO images show only the side facing Earth; the far side is a uniform surface. Active regions stand at their position of 0:00 UTC and are advanced with the solar rotation. CMEs travel outward at constant speed (real ones decelerate in the solar wind); whether they hit Earth comes from NASA's WSA-Enlil model, otherwise roughly estimated from direction and opening angle. The edge of the aurora zone is a rule of thumb by Kp (geomagnetic latitude 66.5° − 2.05·Kp) around the magnetic dipole pole; drawn from Kp 4.
+- Pass times apply to the CelesTrak orbital data; during orbital maneuvers of the ISS they shift by a few minutes.
 
-- Die weltweiten Flugpositionen sind bis zu 20 Minuten alt und werden geradlinig hochgerechnet. Genau wird es erst beim Heranzoomen, wenn die Daten für den Bildausschnitt dazukommen.
-- Die freien Flugdienste drosseln. Sind sie erschöpft, zeigt die Quellenanzeige unten rechts das in Rot; die Anzeige läuft mit den letzten Daten weiter.
-- Die Anbindung an das OpenSky-Konto ist nach Dokumentation gebaut, aber ohne echten Schlüssel nicht erprobt.
-- Das Wolkenbild ist ein Infrarotbild: Es zeigt Wolken auch nachts, tiefe Wolken und Nebel sind darin aber kaum wärmer als der Boden und fehlen oft. Kalte Schnee- und Eisflächen erscheinen dagegen leicht wolkig.
-- Der Wind ist eine Modellvorhersage für 10 m über Grund, zwischen den Gitterpunkten (1°, etwa 110 km) interpoliert. Die Animation zeichnet in jedem Bild eine Textur neu und kostet auf schwachen Rechnern spürbar Bildrate; sie ist deshalb standardmäßig aus.
-- Symbole hinter dem Erdhorizont blendet die App selbst aus, weil manche Grafikkarten sie sonst durch den Globus hindurch zeichnen.
-- Flugrouten gehören bei adsbdb zum Rufzeichen, nicht zum einzelnen Flug, und werden von Freiwilligen gepflegt; bei Charter- und Sonderflügen können sie falsch sein. Fotos gibt es nicht für jedes Flugzeug.
-- Die Zeitreise kennt nur, was der Server aufgezeichnet hat: Sie beginnt mit dem ersten Start und hat Lücken, solange er nicht lief. Ohne OpenSky-Konto liegen die weltweiten Schnappschüsse 20 Minuten auseinander; dazwischen wird geradlinig gemittelt. Radar, Wind und Webcams bleiben in der Zeitreise live.
-- Die Autobahn GmbH und die meisten Landesverkehrszentralen geben seit 2022 keine Kamerabilder mehr heraus; deutsche Kameras kommen deshalb vor allem von foto-webcam.eu (Alpen und Voralpen) und, mit Schlüssel, von Windy. Die Bilder von foto-webcam.eu sind urheberrechtlich geschützt: Die App zeigt sie nur mit Nennung und Link zur Kameraseite. Wer WUW öffentlich betreibt, sollte vorher beim Betreiber um Zustimmung bitten.
-- Militärflüge zeigt die App nur, wenn sie ADS-B senden. Kampfeinsätze, Bomber und Aufklärung über Kriegsgebieten fliegen meist ohne; zu sehen sind vor allem Transporte, Tanker, Hubschrauber und Übungsflüge. Die Art ist grob aus dem Typcode geschätzt.
-- Der Frontverlauf stammt von DeepStateMap, einem ukrainischen OSINT-Projekt. Er hinkt der Lage oft einige Tage hinterher; übernommen werden nur die Gebiete im Kriegsgebiet, nicht die politischen Kennzeichnungen der Karte. Für andere Kriege (Sudan, Myanmar, Sahel, Nahost) gibt es keine offenen Frontlinien-Daten.
-- Kampfmeldungen erkennt GDELT automatisch in Nachrichtenartikeln. Das ist ungeprüft und verrauscht. Ein Ort zählt erst ab zwei Artikeln, reine Gewalttaten ab vier. Hauptstädte, in denen oft nur über einen Krieg berichtet oder verhandelt wird, bleiben nur, wenn im Land anderswo mindestens fünf Kampfmeldungen vorliegen oder ein Drittel der Meldungen Angriffe vor Ort beschreibt. Geprüfte Daten liefert ACLED – mit einigen Tagen Verzug und nur mit Konto.
-- Das Frontarchiv lädt beim ersten Öffnen im Hintergrund einen Stand je Monat (etwa 55 Abrufe im Abstand einiger Sekunden) und speichert sie unter `data/cache/deepstate` (etwa 10 MB). Ältere Stände (2022/23) unterscheiden die seit 2014 besetzten Gebiete nicht immer sauber.
-- UN Comtrade enthält nur Warenhandel, keine Dienstleistungen. Nicht jedes Land meldet (Russland etwa seit 2022 nicht); dann gelten die Factbook-Angaben. Flaggen kommen von flagcdn.com.
-- Die CIA hat das World Factbook im Februar 2026 eingestellt. WUW nutzt den gemeinfreien Abzug der letzten Ausgabe (github.com/factbook/factbook.json); die Handelspartner beziehen sich auf 2023, BIP und Handelsvolumen meist auf 2024. Das Factbook nennt je Land nur die fünf größten Abnehmer und Lieferanten mit ihrem Anteil – kleinere Partner und Warenströme zwischen zwei bestimmten Ländern in Dollar fehlen.
-- GPS-Störungen sind aus den Genauigkeitsangaben der Flugzeuge geschätzt (NACp schlechter als 185 m oder gemeldeter GPS-Ausfall, ab drei Flugzeugen je Feld). Die Karte füllt sich nur dort, wo WUW Flugdaten abfragt: im Bildausschnitt und bei einem langsamen Rundgang über 17 bekannte Störgebiete, solange die Ebene an ist. Gefälschte Positionen (Spoofing) erkennt das Verfahren nur teilweise.
-- Kreisflüge erkennt der Server aus den minütlichen Positionen der Militärliste; er braucht dafür etwa 20 Minuten, solange WUW offen ist.
-- Wärmesignaturen nahe der Front sind nicht immer Beschuss – Feld- und Waldbrände sehen für den Satelliten gleich aus, Wolken verdecken die Sicht.
-- Militärausgaben fehlen für Länder, die nicht melden (etwa Nordkorea); Werte älter als sechs Jahre blendet die App aus. Waffenhandel nach UN Comtrade (HS 93) enthält Waffen und Munition, aber keine Kampfjets, Panzer oder Kriegsschiffe; manche Länder melden Rüstungsgüter gar nicht.
-- Die Stützpunkte aus Wikidata sind unvollständig; geheime oder neue Anlagen fehlen. Marineschiffe sieht man nur, wenn sie AIS senden – im Einsatz schalten es viele ab.
-- Die Partneranteile im Factbook gibt es nur für die fünf größten Partner; „Anteil Chinas am Import“ ist deshalb 0, wenn China nicht unter den fünf größten ist.
-- Pipelines: Global Energy Monitor gibt die Verläufe nur über ein Formular heraus (kostenlos, CC BY 4.0). Wer die GeoJSON-Dateien des Gas- und Öl-Trackers unter `data/pipelines` ablegt, sieht sie zusammen mit den Unterseekabeln. Die Kabelverläufe von TeleGeography sind schematisch.
-- Stromflüsse gibt es nur für die Länder, die energy-charts.info abdeckt; die Werte hinken einige Stunden hinterher. Die Schnittstelle drosselt, der erste Abruf dauert etwa 30 Sekunden.
-- OpenSanctions, TeleGeography und ACLED erlauben die Nutzung nur nicht-kommerziell.
-- Die Grundkarte „Google“ läuft über Cesium ion: Jeder Start und jeder Wechsel auf diese Karte zählt als Sitzung, im kostenlosen Tarif gibt es 1.000 im Monat. Klappt der Abruf nicht, schaltet WUW auf Esri zurück.
-- Amtliche Luftbilder (Orthophotos) kommen von den offenen Diensten der Landesvermessungen und erscheinen ab etwa 40 km Höhe über Deutschland. Hamburg bietet keinen frei erreichbaren Dienst; Bayern gibt frei nur 40 cm heraus, die anderen Länder 20 cm, NRW und Bremen 10 cm. Die Bilder sind je nach Land ein bis drei Jahre alt, die Dienste sind teils langsam.
-- Der Blitzsensor sitzt auf einem geostationären Satelliten über 0° Länge und sieht nur Europa, Afrika, den Atlantik und den Osten Südamerikas.
-- Die Meeresströmung ist ein Tagesmittel aus Satellitenmessungen (meist zwei Tage alt), die Satellitenkarten der NASA zeigen den Vortag oder ein festes Jahr (Nachtlichter 2016). Sie sind grob (250 m bis 2,5 km je Bildpunkt) und blenden sich deshalb beim Heranzoomen aus – je nach Karte unterhalb von etwa 400 km (Echtfarben) bis 3.000 km Höhe – und beim Herauszoomen wieder ein.
-- DWD-Warnungen gelten auf Gemeindeebene; der Dienst liefert die Flächen ohne Ortsnamen. Warnungen der Stufe 1 (im Winter oft Frost und Glätte fürs halbe Land) sind nur zart eingefärbt. NINA zeigt nur Meldungen mit Fläche; reine Hinweise ohne Gebiet fehlen. Das DWD-Radar reicht etwa 150 km über die Grenzen hinaus, außerhalb gilt das weltweite Regenradar.
-- Sonnensystem, Bahnen: Die Planeten kommen 1950–2100 aus den JPL-Ephemeriden (Horizons, auf wenige hundert Kilometer genau), davor und danach aus den Näherungsformeln der NASA (Bogenminuten). Asteroiden und Kometen rechnet ein Web Worker (`public/workers/`) mit der Anziehung von Sonne und allen acht Planeten, symplektisch vierter Ordnung mit Relativitätskorrektur, ab ihrer Bahnepoche. Gegen JPL geprüft liegen sie nach 20 Jahren typisch 1.000–2.500 km daneben (Ceres 700 km, Icarus 1.900 km, Pluto 2.300 km); ohne Planeten wären es Millionen Kilometer. Größer bleiben die Abweichungen, wo JPL mehr rechnet als WUW: ausströmendes Gas bei Kometen (Halley nach 78 Jahren rund 1,5 Mio. km) und sehr enge Planeten-Vorbeiflüge mit Wärmeeffekten (Apophis nach 2029). Ein ausgewähltes Objekt folgt deshalb der exakten Bahn von Horizons. Der erste Abgleich aller Epochen dauert einige Sekunden, ein Sprung über 20 Jahre etwa zehn; solange zeigt die Leiste „holt auf“ und die Darstellung nutzt die Zweikörperrechnung. Außerhalb 1950–2100 wirkt nur die Sonne. Raumsonden gibt es nur, soweit Horizons ihre Bahn kennt (BepiColombo und Hera derzeit nur bis Anfang 2027).
-- Sonnensystem, Darstellung: Planeten in echter Größe und Abplattung mit Achse und Drehung nach der IAU, Licht von der Sonne; Saturns Ringe mit dem Schatten des Planeten und umgekehrt der Schatten der Ringe auf Saturn. Die vier großen Jupitermonde und acht Saturnmonde (Mimas bis Iapetus) kommen ±15 Tage um heute exakt aus Horizons, außerhalb aus ihren heutigen Bahnelementen (über Monate auf einige Grad genau, weil sich die Monde gegenseitig stören). Ihre Schatten fallen auf den Planeten, und sie verdunkeln sich im Schatten des Planeten. Die Monde sind einfarbig; kleinere Monde fehlen, ebenso die Monde von Mars, Uranus und Neptun. Weit draußen blendet WUW die Symbole der Erd-Ebenen aus.
-- Sonne: Die SDO-Bilder zeigen nur die Seite, die zur Erde zeigt; die Rückseite ist eine gleichmäßige Oberfläche. Aktive Regionen stehen an ihrem Ort von 0 Uhr UTC und werden mit der Sonnendrehung weitergerechnet. CMEs laufen mit gleichbleibender Geschwindigkeit nach außen (echte bremsen im Sonnenwind ab); ob sie die Erde treffen, kommt aus dem Modell WSA-Enlil der NASA, sonst aus Richtung und Öffnungswinkel grob geschätzt. Die Grenze der Polarlichtzone ist eine Faustformel nach Kp (geomagnetische Breite 66,5° − 2,05·Kp) um den magnetischen Dipolpol; gezeichnet ab Kp 4.
-- Überflugzeiten gelten für die Bahndaten von CelesTrak; bei Bahnmanövern der ISS verschieben sie sich um einige Minuten.
+## License and sources
 
-## Lizenz und Quellen
+MIT. The data belongs to the respective providers; the attributions are shown in the app. adsb.fi, Windy and Open-Meteo (CC BY 4.0) require a visible attribution with a link – please keep it when reworking the UI. Aircraft photos come from airport-data.com and carry the attribution below the image.
 
-MIT. Die Daten gehören den jeweiligen Anbietern; die Nennungen stehen in der App. adsb.fi, Windy und Open-Meteo (CC BY 4.0) verlangen eine sichtbare Quellenangabe mit Link – beim Umbau der Oberfläche bitte erhalten. Flugzeugfotos stammen von airport-data.com und tragen die Nennung unter dem Bild.
-
-Das Windfeld liegt als GRIB2 vor; `lib/server/weather.js` enthält dafür einen kleinen Decoder (Breiten-/Längengitter, einfache und komplexe Packung mit räumlichen Differenzen), damit kein Java- oder C-Werkzeug nötig ist.
+The wind field is available as GRIB2; `lib/server/weather.js` contains a small decoder for it (latitude/longitude grid, simple and complex packing with spatial differencing), so that no Java or C tool is needed.
