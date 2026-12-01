@@ -146,6 +146,8 @@ The easiest way is the **setup wizard**: http://127.0.0.1:4848/setup, in the glo
 
 For protection, the wizard only answers on `localhost`/`127.0.0.1` and only saves from its own page (no foreign website can enter keys). If `ALLOWED_HOSTS` is set, the app may be running on a home network – then it no longer saves in the browser; `npm run setup` still works. `SETUP=off` disables it, `SETUP=on` allows saving despite `ALLOWED_HOSTS`.
 
+**Public hosting:** If you run the app on a server, set `SETUP=off`. In particular, if a reverse proxy forwards the `Host` header as `localhost`, the wizard would count as local and could be used to change the keys. Configure the keys via environment variables or a `.env` on the server instead.
+
 By hand: copy `.env.example` to `.env`, fill it in, then restart the server. A `$` in a value must be written as `\$`, otherwise Next.js substitutes it.
 
 | Variable | Unlocks |
@@ -235,6 +237,6 @@ A new layer consists of a fetch function in `lib/server/`, a case in the route h
 
 ## License and sources
 
-MIT. The data belongs to the respective providers; the attributions are shown in the app. adsb.fi, Windy and Open-Meteo (CC BY 4.0) require a visible attribution with a link – please keep it when reworking the UI. Aircraft photos come from airport-data.com and carry the attribution below the image.
+AGPL-3.0-or-later (see [LICENSE](LICENSE)). If you run a modified version as a network service, you must offer its source code to its users. The data belongs to the respective providers; the attributions are shown in the app. adsb.fi, Windy and Open-Meteo (CC BY 4.0) require a visible attribution with a link – please keep it when reworking the UI. Aircraft photos come from airport-data.com and carry the attribution below the image.
 
 The wind field is available as GRIB2; `lib/server/weather.js` contains a small decoder for it (latitude/longitude grid, simple and complex packing with spatial differencing), so that no Java or C tool is needed.
